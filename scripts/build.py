@@ -11,12 +11,13 @@ The steps, in order:
 2. ``scripts/z_generate_manuscript_variables.py``: the tokens from
    ``node tools/facts.mjs --tokens``, hydrated into ``output/manuscript/`` by the
    template's own ``write_resolved_manuscript_tree``;
-3. the template's ``scripts/pipeline/stage_03_render.py --skip-manuscript-hydration``;
-4. ``scripts/check_render.py``: the render contract, read back out of the PDF;
-5. ``node tools/facts.mjs --stamp``: record the PDF's digest beside the digest of
+3. ``scripts/stage_validation_evidence.py`` registers figures, alt text, and formal references.
+4. The template's ``scripts/pipeline/stage_03_render.py --skip-manuscript-hydration`` renders the PDF.
+5. ``scripts/check_render.py`` reads the PDF to check the render contract.
+6. ``node tools/facts.mjs --stamp`` records the PDF's digest beside the digest of
    every source it was rendered from, so the local checks notice a stale PDF.
 
-Steps 1 to 4 run on the template checkout's interpreter (it has matplotlib and
+Steps 1 to 5 run on the template checkout's interpreter (it has matplotlib and
 the rendering infrastructure). The template checkout is ``--template-root``, else
 ``$TEMPLATE_ROOT``, else the sibling ``template/`` beside this repository. Its
 ``projects/working/Cascadian_Synergetics`` lane must be a symlink to this
@@ -112,18 +113,24 @@ def main(argv: list[str] | None = None) -> int:
     run("1. figures", [tpython, str(PROJECT / "scripts" / "make_figures.py")], cwd=PROJECT, env=env)
     run("2. tokens and hydration", [tpython, str(PROJECT / "scripts" / "z_generate_manuscript_variables.py")], cwd=template, env=env)
     run(
-        "3. the PDF",
+        "3. figure metadata and formal references",
+        [tpython, str(PROJECT / "scripts" / "stage_validation_evidence.py")],
+        cwd=PROJECT,
+        env=env,
+    )
+    run(
+        "4. the PDF",
         [tpython, "scripts/pipeline/stage_03_render.py", "--project", f"working/{NAME}", "--skip-manuscript-hydration"],
         cwd=template,
         env=env,
     )
-    run("4. the render contract", [tpython, str(PROJECT / "scripts" / "check_render.py")], cwd=PROJECT, env=env)
+    run("5. the render contract", [tpython, str(PROJECT / "scripts" / "check_render.py")], cwd=PROJECT, env=env)
 
     after = git(template, "status", "--porcelain")
     if after != before:
         print(f"the render changed the template's working tree:\nbefore:\n{before}\nafter:\n{after}", file=sys.stderr)
         return 2
-    run("5. stamp", [node, str(PROJECT / "tools" / "facts.mjs"), "--stamp", commit], cwd=PROJECT)
+    run("6. stamp", [node, str(PROJECT / "tools" / "facts.mjs"), "--stamp", commit], cwd=PROJECT)
     print(f"rendered: {PROJECT / 'output' / 'pdf' / (NAME + '_combined.pdf')}")
     return 0
 
