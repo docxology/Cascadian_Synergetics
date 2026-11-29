@@ -33,7 +33,6 @@ ln -s "$project_copy" projects/working/Cascadian_Synergetics
 cd "$project_copy"
 node tools/ci.mjs
 MPLBACKEND=Agg python3 scripts/build.py --template-root "$renderer"
-python3 scripts/stage_validation_evidence.py
 
 cd "$renderer"
 uv run --no-sync python scripts/pipeline/stage_04_validate.py --project working/Cascadian_Synergetics
@@ -41,11 +40,12 @@ uv run --no-sync python scripts/pipeline/stage_04_validate.py --project working/
 
 The native build computes values with `tools/facts.mjs`, regenerates the
 geometry plots, and copies the existing script-captured frames from
-`docs/images/`. It hydrates the authored sections and runs Template Stage 03,
-then checks the PDF and stamps it with the source digest and renderer commit.
-The evidence script registers figure paths and source-anchored formal
-references for Stage 04. Stage 04 validates the publication artifact. The PDF and stamp
-are under `output/pdf/` in the disposable checkout.
+`docs/images/`. After hydration, the build registers figure paths and
+source-anchored formal references before Template Stage 03. Add or update
+figure descriptions by label in [`figure_alt.json`](manuscript/figure_alt.json).
+The build checks the PDF and stamps it with the source digest and renderer
+commit. Stage 04 validates the publication artifact. The PDF and stamp are
+under `output/pdf/` in the disposable checkout.
 
 `scripts/check_render.py` checks the embedded figures and cover, section and
 formal-statement numbering, bibliography, and unresolved tokens or

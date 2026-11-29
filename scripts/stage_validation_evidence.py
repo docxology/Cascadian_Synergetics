@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Register the rendered figure and formal references for Template Stage 04."""
+"""Register figure accessibility metadata and formal references for Template."""
 
 from __future__ import annotations
 
@@ -20,6 +20,11 @@ def write_json(path: Path, content: dict) -> None:
 
 
 def main() -> None:
+    alt_path = SOURCE / "figure_alt.json"
+    alternatives = json.loads(alt_path.read_text(encoding="utf-8"))
+    if not isinstance(alternatives, dict):
+        raise ValueError(f"{alt_path.name} must be a JSON object keyed by figure label")
+
     figures, claims = [], []
     for section in sorted(SOURCE.glob("[0-9]*.md")):
         rendered = (OUTPUT / "manuscript" / section.name).read_text(encoding="utf-8")
@@ -27,7 +32,15 @@ def main() -> None:
             filename = Path(target).name
             if not (OUTPUT / "figures" / filename).is_file():
                 raise FileNotFoundError(f"{label} cites a missing figure: {filename}")
-            figures.append({"label": label, "filename": filename, "caption": caption})
+            alt_text = alternatives.get(label)
+            if not isinstance(alt_text, str) or not alt_text.strip():
+                raise ValueError(f"{label} needs nonblank alt text in {alt_path.name}")
+            figures.append({
+                "label": label,
+                "filename": filename,
+                "caption": caption,
+                "alt_text": alt_text.strip(),
+            })
         for label in FORMAL.findall(section.read_text(encoding="utf-8")):
             source = section.relative_to(ROOT).as_posix()
             claims.append({
@@ -40,6 +53,9 @@ def main() -> None:
 
     if not figures or not claims:
         raise ValueError("the manuscript must declare figures and formal statements")
+    unused = alternatives.keys() - {figure["label"] for figure in figures}
+    if unused:
+        raise ValueError(f"{alt_path.name} contains unused figure labels: {', '.join(sorted(unused))}")
     write_json(OUTPUT / "figures" / "figure_registry.json", {"figures": figures})
     write_json(OUTPUT / "data" / "manuscript_claim_ledger.json", {"claims": claims})
     print(f"Registered {len(figures)} figures and {len(claims)} formal references")

@@ -1,0 +1,10 @@
+{
+  "fig:field-station": "Mast cables cross a view of a misty mountain under a lenticular cloud. A lantern glows on the wooded slope in the foreground.",
+  "fig:storybook": "A luminous triangular lattice fills a forest clearing around Patrol Trine. Marked nodes outline a tetrahedron beside a brass counter.",
+  "fig:schema": "A flowchart follows QuadCraft and QuadMath code through both games and into the paper's computed series, plots, and stamped PDF. A row below shows the checks along this path.",
+  "fig:quadrays": "Basis rays meet alternate corners of a cube to form a tetrahedron. The neighboring lattice nodes are shown beside it, each marked with its quadray address.",
+  "fig:counts": "The arbitrary-quadray bars span whole, half, and quarter tetravolumes. The lattice-node chart has a single nonzero bar, for whole values.",
+  "fig:cube": "An amber tetrahedron joins alternate corners of a wireframe cube. In the exploded view, green corner pieces surround the amber solid.",
+  "fig:jitterbug": "A gauge curve rises from the octahedron through the icosahedron, peaks, then falls slightly toward the vector equilibrium. The solid outlines above align with the marked points on the curve.",
+  "fig:amodules": "A green wedge joins the center, a corner, an edge midpoint, and a face center. Amber and green wedges tile a tetrahedron, then separate by face in the exploded view."
+}

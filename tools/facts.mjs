@@ -256,7 +256,7 @@ function walk(dir) {
 }
 const sha256 = data => createHash('sha256').update(data).digest('hex');
 export function manuscriptDigest() {
-  const files = [...walk(MANUSCRIPT), ...walk('docs/images'), 'scripts/make_figures.py', 'scripts/z_generate_manuscript_variables.py'];
+  const files = [...walk(MANUSCRIPT), ...walk('docs/images'), 'scripts/make_figures.py', 'scripts/z_generate_manuscript_variables.py', 'scripts/stage_validation_evidence.py'];
   const lines = files.map(p => `${p}\0${sha256(readFileSync(join(ROOT, p)))}\n`);
   lines.push(`tokens\0${sha256(JSON.stringify(tokens()))}\n`, `series\0${sha256(JSON.stringify(series()))}\n`);
   return { digest: sha256(lines.join('')), files: files.length };
