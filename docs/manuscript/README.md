@@ -19,23 +19,10 @@ The template does not render `README.md`, `AGENTS.md` or `MANUSCRIPT_STATUS.md`.
 
 ## Rendering
 
-With a checkout of docxology/template beside this repository (it needs its own
-`.venv` with the template's dependencies) and its project lane pointing here:
-
-```bash
-ln -s ../../../Cascadian_Synergetics ../template/projects/working/Cascadian_Synergetics
-```
-
-```bash
-python3 scripts/build.py
-```
-
-Run both from the repository root. The first command is needed once; the
-template ignores everything under `projects/`. Pass `--template-root PATH` or
-set `TEMPLATE_ROOT` for a checkout elsewhere. The build also needs Node (for the
-numbers and the figure data), a TeX distribution with `xelatex` and `bibtex`,
-Pandoc with pandoc-crossref, and poppler's `pdftotext`, `pdfimages` and
-`pdfinfo`.
+Follow the [pinned manuscript build guide](../manuscript-build.md) to set up
+Template, register the project, and build and validate the tagged PDF. It
+covers the LuaLaTeX prerequisites and creates Template's ignored
+`projects/working/` directory before registering the project.
 
 `scripts/build.py` draws the figures (`scripts/make_figures.py`), writes the
 tokens and hydrates the manuscript into `output/manuscript/`
