@@ -22,10 +22,11 @@ equilibrium the convex hull of its vertices first swells to {{HULL_PEAK}}.
 Fuller's A modules divide the regular tetrahedron into {{A_MODULE_COUNT}}
 pieces of exactly ${{A_MODULE_SHARE_TEX}}$, {{A_MODULE_HAND}} of each hand.
 
-The paper is built the same way. Every number in it is computed by the games'
-code and injected as it renders, its figures are drawn from the same
-computations, and the repository's local checks fail when a number, an
-imported file or this PDF drifts from its source.
+The build inserts values computed from the games' code and the cited date of
+the Cascadia earthquake. It draws the diagrams from the code and includes
+frames captured through the games' test hooks. The repository's local checks
+verify the computed values, imported files, captured frames and the PDF's
+source stamp.
 
 - Play both games: <{{PLAY_URL}}>
 - The field station: <{{FIELD_STATION_URL}}>

@@ -6,9 +6,10 @@ volume, the only honest support for it is the computation behind it, run where
 it can be inspected and tested against a source that did not come from the same
 hands. Here that source is QuadMath's own Python, run once to record its
 answers, and QuadCraft's own bytes, pinned by the hash Git gives them. The same
-discipline reaches the page: the paper states no number that the games' code
-did not compute, which is literate programming's promise [@knuth1984] and the
-reproducible paper's [@claerbout1992; @peng2011] applied to a game.
+discipline reaches the page. The build takes numerical results from the games'
+code and the historical date from the cited earthquake study. Drawing the
+numerical results from the code applies the ideas of literate programming
+[@knuth1984] and reproducible research [@claerbout1992; @peng2011] to a game.
 
 Two of the three results are known. That four lattice nodes always span a
 whole number of tetravolumes ([@prop:whole]) is a fact of the lattice that
