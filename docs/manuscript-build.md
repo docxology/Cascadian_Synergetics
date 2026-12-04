@@ -49,5 +49,5 @@ under `output/pdf/` in the disposable checkout.
 
 `scripts/check_render.py` checks the embedded figures and cover, section and
 formal-statement numbering, bibliography, and unresolved tokens or
-references. The [development guide](development.md) describes how to
-recapture the browser frames when the scenes change.
+references. Follow the [paper screenshot workflow](development.md#paper-screenshots)
+when a scene changes.
