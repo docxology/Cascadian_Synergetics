@@ -4,7 +4,9 @@ The [repository README](../README.md) introduces the two patrols, controls,
 and released editions. Use these guides to work on the sources:
 
 - [Develop and verify](development.md) explains the page build, local
-  commit checks, vendor verification, and screenshot workflows.
+  commit checks, and vendor verification.
+- [Capture the paper screenshots](development.md#paper-screenshots) explains
+  how to refresh the game frames used in the manuscript.
 - [Build the paper](manuscript-build.md) registers the project with the
   pinned Template renderer and verifies its PDF.
 - [Manuscript source](manuscript/README.md) records the authored sections,
