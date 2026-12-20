@@ -7,7 +7,7 @@
 //   node tools/vendor.mjs --update     copy the files again from the clones' HEAD (or --commit-<name> SHA)
 //                                      and rewrite the lock; then regenerate fixtures and rebuild
 //
-// Local clones default to siblings of this checkout (../QuadCraft, ../QuadMath), the GitVault
+// Local clones default to siblings of this checkout (../QuadCraft, ../QuadMath), the default
 // layout. Point elsewhere with --clone-<name> PATH, e.g. --clone-quadmath ~/src/QuadMath.
 
 import { readFileSync, writeFileSync, existsSync, realpathSync } from 'node:fs';
