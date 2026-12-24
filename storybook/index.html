@@ -2635,7 +2635,7 @@ const ui = { hud: $('hud'), title: $('title'), ledger: $('ledger'), prompt: $('p
 let lastPrompt = '';
 function setPrompt(text){ if (text === lastPrompt) return; lastPrompt = text; if (!text){ ui.prompt.hidden = true; return; } ui.promptText.textContent = text; ui.prompt.hidden = false; }
 /* screen readers hear what the screen shows without words */
-function announce(text){ ui.live.textContent = text; }
+function announce(text){ ui.live.textContent = ''; requestAnimationFrame(() => { ui.live.textContent = text; }); }
 function setSoundIcon(){ $('soundWaves').style.display = S.sound ? '' : 'none'; $('soundOff').style.display = S.sound ? 'none' : ''; $('btnSound').setAttribute('aria-label', S.sound ? 'Mute sound (M)' : 'Turn sound on (M)'); }
 
 function renderLedger(){
@@ -2669,7 +2669,7 @@ function drawMap(){
   g.strokeStyle = '#1b2823'; g.lineWidth = 2; g.beginPath(); for (let i = 0; i < 3; i++){ const a = -Math.PI / 2 + i * TAU / 3; g.moveTo(me[0], me[1]); g.lineTo(me[0] + Math.cos(a) * 13, me[1] + Math.sin(a) * 13); } g.stroke();
   g.fillStyle = '#1b2823'; g.beginPath(); g.arc(me[0], me[1], 5.5, 0, TAU); g.fill();
   g.font = 'italic 21px "Fraunces", Georgia, serif'; g.fillStyle = 'rgba(27,40,35,0.55)';
-  g.fillText(S.finaleDone ? 'the grove holds' : allDone() ? 'to the Ring' : 'patrol beat, 480 m', cx, cy);
+  g.fillText(S.finaleDone ? 'the grove holds' : allDone() ? 'to the Ring' : `patrol beat, ${LOOP} m`, cx, cy);
   g.textAlign = 'left';
 }
 function openModal(name){
@@ -2678,6 +2678,14 @@ function openModal(name){
   if (name && focusMap[name]) setTimeout(() => { const el = $(focusMap[name]); if (el) el.focus({ preventScroll: true }); }, 60);
 }
 function closeModals(){ for (const k of ['title', 'ledger']) ui[k].hidden = true; }
+const FOCUSABLE = 'a[href], button:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
+function trapFocus(root, e){
+  const items = [...root.querySelectorAll(FOCUSABLE)].filter(el => !el.closest('[hidden]'));
+  if (!items.length) return;
+  const i = items.indexOf(document.activeElement);
+  const next = e.shiftKey ? (i <= 0 ? items[items.length - 1] : items[i - 1]) : (i < 0 || i === items.length - 1 ? items[0] : items[i + 1]);
+  e.preventDefault(); next.focus({ preventScroll: true });
+}
 
 /* =========================================================
    Interactions
@@ -2786,7 +2794,7 @@ function startFinale(){
 function updFinale(dt){
   const f = S.fin; if (!f) return; f.t += dt; const t = f.t;
   S.glowTarget = 1;
-  S.tilt = t < 3 ? 0 : t < 9 ? (t - 3) / 6 : t < 12.5 ? 1 : t < 17 ? 1 - (t - 12.5) / 4.5 : 0;
+  S.tilt = REDUCED ? 0 : t < 3 ? 0 : t < 9 ? (t - 3) / 6 : t < 12.5 ? 1 : t < 17 ? 1 - (t - 12.5) / 4.5 : 0;
   if (t > 4 && !f.bells){ f.bells = true; [587.33, 739.99, 880, 1174.66].forEach((q, i) => AU.bell(q, i * 0.22, 0.05, 3.5)); }
   if (t > 8 && !f.bird){ f.bird = true; if (typeof launchMurrelet === 'function') launchMurrelet(true); }
   if (t > 9.5 && !f.radio){ f.radio = true; AU.crackle(); say(RADIO, 'Station to Trine. Come home whenever you like. Over.', 4.6); }
@@ -2990,7 +2998,7 @@ window.addEventListener('keydown', e => {
   }
   if ((k === 'Space' || k === 'Enter') && onButton) return;
   if (S.mode === 'title'){ if (k === 'Enter' || k === 'Space'){ e.preventDefault(); begin(); } return; }
-  if (S.mode === 'ledger'){ if (k === 'Escape' || k === 'KeyL'){ e.preventDefault(); closeLedger(); } return; }
+  if (S.mode === 'ledger'){ if (k === 'Tab'){ e.preventDefault(); trapFocus(ui.ledger, e); return; } if (k === 'Escape' || k === 'KeyL'){ e.preventDefault(); closeLedger(); } return; }
   if (S.mode === 'finale'){ if (!e.repeat && !MOVE_KEYS.includes(k)) skipFinale(); return; }
   if (MOVE_KEYS.includes(k)){ keys.add(k); if (k.startsWith('Arrow')) e.preventDefault(); S.pl.kneelT = 0; }
   if ((k === 'KeyE' || k === 'Space' || k === 'Enter') && !e.repeat){ e.preventDefault(); act(); }
@@ -3016,7 +3024,7 @@ function begin(){
   }
 }
 function openLedger(){ if (S.mode !== 'play') return; renderLedger(); $('resetConfirm').hidden = true; S.mode = 'ledger'; openModal('ledger'); }
-function closeLedger(){ S.mode = 'play'; closeModals(); }
+function closeLedger(){ S.mode = 'play'; closeModals(); $('btnLedger').focus({ preventScroll: true }); }
 function toggleSound(){ S.sound = !S.sound; AU.start(); AU.setMute(!S.sound); setSoundIcon(); save(); }
 
 /* after a pointer click, give focus back to the page so Space and Enter keep acting in the grove */

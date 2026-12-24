@@ -191,7 +191,11 @@ const fn = name => grab(new RegExp(`function ${name}\\([\\s\\S]*?\\n}\\n`), name
 const game = {}; vm.createContext(game);
 vm.runInContext([...SPLICES['src/field-station.html'].map(block),
   'this.out = { ivmLattice, latticeAddress, jitterVolume, jitterbug, veSolid, aModules, aceTetravolumeExact, IVM_NEIGHBOR_MOVES };'].join('\n'), game);
-const G = game.out, EDGE = 2.4, LAT = G.ivmLattice(11, EDGE);
+const G = game.out;
+/* the lattice the Field Station draws, with the radius and edge read from its source */
+const fsIvm = src.match(/const IVM = buildIVM\(([\d.]+), ([\d.]+),/);
+ok(!!fsIvm, 'lattice: the stillness lattice radius and edge are read from src/field-station.html');
+const IVM_R = fsIvm ? Number(fsIvm[1]) : 0, EDGE = fsIvm ? Number(fsIvm[2]) : 0, LAT = G.ivmLattice(IVM_R, EDGE);
 const addr = LAT.nodes.map(p => G.latticeAddress(...p, EDGE));
 ok(addr.every(Boolean), `lattice: all ${LAT.nodes.length} nodes of the stillness lattice have whole QuadCraft addresses`);
 const P = 2 * LAT.s, shifted = LAT.nodes.slice(0, 50).map(p => G.latticeAddress(p[0] + 37 * P, p[1] - 4 * P, p[2] - 21 * P, EDGE));
@@ -200,7 +204,7 @@ const moveSet = new Set(G.IVM_NEIGHBOR_MOVES.map(m => m.join())), norm = a => { 
 ok(LAT.edges.every(([p, q]) => { const a = G.latticeAddress(...p, EDGE), b = G.latticeAddress(...q, EDGE); return near(dist(p, q), EDGE) && moveSet.has(norm(b.map((v, i) => v - a[i])).join()); }),
   `lattice: all ${LAT.edges.length} struts are ${EDGE} m and step between addresses by one of QuadMath’s twelve moves`);
 const degree = new Map(); for (const [p, q] of LAT.edges) for (const v of [p, q]) degree.set(v.join(), (degree.get(v.join()) || 0) + 1);
-ok(LAT.nodes.filter(p => Math.hypot(...p) < 11 - EDGE).every(p => degree.get(p.join()) === 12), 'lattice: every interior node has twelve neighbours');
+ok(LAT.nodes.filter(p => Math.hypot(...p) < IVM_R - EDGE).every(p => degree.get(p.join()) === 12), 'lattice: every interior node has twelve neighbours');
 /* Why every count is whole (the manuscript's whole-counts proposition): projected by (a, b, c, d) -> (a - d, b - d, c - d),
    the twelve moves generate exactly the lattice whose basis is B, and det B is the divisor in the 5x5 formula. */
 {

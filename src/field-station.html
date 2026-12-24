@@ -1926,10 +1926,18 @@ function syncDoneVisuals(){
 const ui = { hud: $('hud'), title: $('title'), ledger: $('ledger'), prompt: $('prompt'), promptText: $('promptText'), zoneName: $('zoneName'), live: $('live'), reticleTri: $('reticleTri'), reticle: $('reticle'), tune: $('tune'), stick: $('stick'), tally: $('tally') };
 let lastPrompt = '';
 function setPrompt(text){ if (text === lastPrompt) return; lastPrompt = text; ui.reticle.classList.toggle('on', !!text); ui.reticleTri.setAttribute('opacity', text ? '1' : '0'); if (!text){ ui.prompt.hidden = true; return; } ui.promptText.textContent = text; ui.prompt.hidden = false; }
-function announce(text){ ui.live.textContent = text; }
+function announce(text){ ui.live.textContent = ''; requestAnimationFrame(() => { ui.live.textContent = text; }); }
 function setSoundIcon(){ $('soundWaves').style.display = S.sound ? '' : 'none'; $('soundOff').style.display = S.sound ? 'none' : ''; $('btnSound').setAttribute('aria-label', S.sound ? 'Mute sound (M)' : 'Turn sound on (M)'); }
 function openModal(name){ for (const k of ['title', 'ledger']) ui[k].hidden = k !== name; if (name === 'ledger') setTimeout(() => $('btnCloseLedger').focus({ preventScroll: true }), 60); if (name === 'title') setTimeout(() => $('btnBegin').focus({ preventScroll: true }), 60); }
 function closeModals(){ for (const k of ['title', 'ledger']) ui[k].hidden = true; }
+const FOCUSABLE = 'a[href], button:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
+function trapFocus(root, e){
+  const items = [...root.querySelectorAll(FOCUSABLE)].filter(el => !el.closest('[hidden]'));
+  if (!items.length) return;
+  const i = items.indexOf(document.activeElement);
+  const next = e.shiftKey ? (i <= 0 ? items[items.length - 1] : items[i - 1]) : (i < 0 || i === items.length - 1 ? items[0] : items[i + 1]);
+  e.preventDefault(); next.focus({ preventScroll: true });
+}
 
 /* quadrays: four rays from a tetrahedron's centre to its corners. Any point is a positive mix of them, with at least one zero. */
 const QR = [[0, 1, 0], [Math.sqrt(8 / 9), -1 / 3, 0], [-Math.sqrt(2 / 9), -1 / 3, Math.sqrt(2 / 3)], [-Math.sqrt(2 / 9), -1 / 3, -Math.sqrt(2 / 3)]];
@@ -2515,7 +2523,7 @@ window.addEventListener('keydown', e => {
   }
   if ((k === 'Space' || k === 'Enter') && onButton) return;
   if (S.mode === 'title'){ if (k === 'Enter' || k === 'Space'){ e.preventDefault(); begin(); } return; }
-  if (S.mode === 'ledger'){ if (k === 'Escape' || k === 'KeyL'){ e.preventDefault(); closeLedger(); } return; }
+  if (S.mode === 'ledger'){ if (k === 'Tab'){ e.preventDefault(); trapFocus(ui.ledger, e); return; } if (k === 'Escape' || k === 'KeyL'){ e.preventDefault(); closeLedger(); } return; }
   if (S.mode === 'finale'){ if (!e.repeat && !MOVE_KEYS.includes(k)) skipFinale(); return; }
   if (MOVE_KEYS.includes(k)){ keys.add(k); if (k.startsWith('Arrow')) e.preventDefault(); }
   if ((k === 'KeyE' || k === 'Space' || k === 'Enter') && !e.repeat){ e.preventDefault(); act(); }
@@ -2529,7 +2537,10 @@ window.addEventListener('blur', () => keys.clear());
 function begin(){
   AU.start(); AU.setMute(!S.sound); setSoundIcon();
   ui.hud.hidden = false; closeModals();
-  const pl = S.pl; const saved = loadStored(); if (!saved || typeof saved.x !== 'number'){ pl.x = SPAWN.x; pl.z = SPAWN.z; pl.yaw = SPAWN.yaw; } else { pl.x = saved.x; pl.z = saved.z; pl.yaw = saved.yaw || 0; } pl.pitch = 0.04; pl.walkYaw = pl.yaw;
+  const pl = S.pl, saved = loadStored(), ok = saved && typeof saved.x === 'number' && typeof saved.z === 'number' && hyp(saved.x, saved.z) < R_WORLD;
+  if (ok){ pl.x = saved.x; pl.z = saved.z; pl.yaw = typeof saved.yaw === 'number' && Number.isFinite(saved.yaw) ? saved.yaw : 0; }
+  else { pl.x = SPAWN.x; pl.z = SPAWN.z; pl.yaw = SPAWN.yaw; }
+  pl.pitch = 0.04; pl.walkYaw = pl.yaw;
   SITKA.x = pl.x - 3; SITKA.z = pl.z - 4.4; MADRONE.x = pl.x + 3; MADRONE.z = pl.z - 4.4;
   S.mode = 'play';
   if (S.briefed) setTimeout(() => say(MADRONE, 'Fog’s right where we left it.'), 900);
@@ -2537,7 +2548,7 @@ function begin(){
   if (!TOUCH) try { const p = canvas.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (e){ /* drag to look instead */ }
 }
 function openLedger(){ if (S.mode !== 'play') return; if (document.pointerLockElement) document.exitPointerLock(); renderLedger(); $('resetConfirm').hidden = true; S.mode = 'ledger'; openModal('ledger'); }
-function closeLedger(){ S.mode = 'play'; closeModals(); }
+function closeLedger(){ S.mode = 'play'; closeModals(); $('btnLedger').focus({ preventScroll: true }); }
 function toggleSound(){ S.sound = !S.sound; AU.start(); AU.setMute(!S.sound); setSoundIcon(); save(); }
 const blurAfterPointer = e => { if (e.detail && e.currentTarget && e.currentTarget.blur) e.currentTarget.blur(); };
 $('btnBegin').addEventListener('click', begin);
