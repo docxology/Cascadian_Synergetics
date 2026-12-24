@@ -77,6 +77,33 @@ try {
 }
 catch (e) { ok(false, `standalone pages are stale:\n${(e.stdout || '') + (e.stderr || '')}`); }
 
+/* 2b. Task counts and the map scale come from the games' own constants */
+for (const file of ['src/storybook.html', 'src/field-station.html']) {
+  const html = read(file);
+  const sourceOf = re => (html.match(re) || [])[1] || '';
+  const taskTotal = sourceOf(/const TASK_TOTAL = ([^\n]*);/);
+  const progressBody = sourceOf(/function progress\(\)\{([^\n]*)\}/) || sourceOf(/const progress = \(\) => ([^\n]*);/);
+  const allDoneBody = sourceOf(/function allDone\(\)\{([^\n]*)\}/) || sourceOf(/const allDone = \(\) => ([^\n]*);/);
+  const lengths = s => ['CUBES.length', 'MASTS.length', 'SLUGS.length'].every(t => s.includes(t));
+  ok(lengths(taskTotal) && progressBody.includes('TASK_TOTAL') && !/\b\d+\b/.test(progressBody) && lengths(allDoneBody) && !/\b\d+\b/.test(allDoneBody),
+    `${file}: progress() and allDone() derive the task total and all-done test from CUBES, MASTS and SLUGS`);
+  ok(html.includes('of ${INSIG.length}') && html.includes('of ${CUBES.length}') && html.includes('of ${MASTS.length}') && html.includes('of ${SLUGS.length}'),
+    `${file}: ledger and completion announcements use the task array lengths`);
+}
+{
+  const sb = read('src/storybook.html'), fs = read('src/field-station.html');
+  ok(/applyData\(d\)\{[\s\S]*?Number\.isFinite\(d\.x\) && Number\.isFinite\(d\.z\)[\s\S]*?S\.pl\.x = wrap\(d\.x\)/.test(sb),
+    'src/storybook.html: applyData rejects non-finite saved coordinates');
+  ok(/Number\.isFinite\(d\.x\) && Number\.isFinite\(d\.z\) && hyp\(d\.x, d\.z\) < R_WORLD/.test(fs) && /restoredPos = \{ x: d\.x, z: d\.z, yaw \}/.test(fs)
+    && /const pl = S\.pl, saved = restoredPos;/.test(fs),
+    'src/field-station.html: the applied snapshot keeps its validated position for begin()');
+  ok(!/loadStored\(\)/.test((fs.match(/function begin\(\)\{[\s\S]*?\n}\n/) || [''])[0]),
+    'src/field-station.html: begin() does not overwrite the restored position from localStorage');
+  const map = (fs.match(/function drawMap\(\)\{[\s\S]*?\n}\n/) || [''])[0];
+  ok(map.includes('R_WORLD') && map.includes('${BEAT_R}') && !/\b(?:112|48)\b/.test(map),
+    'src/field-station.html: the notebook map uses R_WORLD and BEAT_R, with no stale 112/48 literals');
+}
+
 /* 3. The geometry, using the exact functions the first-person game runs */
 const src = read('src/field-station.html');
 const grab = (re, what) => { const m = src.match(re); if (!m) throw new Error(`could not find ${what} in src/field-station.html`); return m[0]; };

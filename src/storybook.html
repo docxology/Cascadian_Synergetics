@@ -2595,8 +2595,9 @@ function render(){
    State, progress, saving
    ========================================================= */
 const done = arr => arr.filter(o => o.done).length;
-function progress(){ return (done(CUBES) + done(MASTS) + done(SLUGS)) / 11; }
-function allDone(){ return done(CUBES) === 5 && done(MASTS) === 3 && done(SLUGS) === 3; }
+const TASK_TOTAL = CUBES.length + MASTS.length + SLUGS.length;
+function progress(){ return (done(CUBES) + done(MASTS) + done(SLUGS)) / TASK_TOTAL; }
+function allDone(){ return done(CUBES) === CUBES.length && done(MASTS) === MASTS.length && done(SLUGS) === SLUGS.length; }
 function updateGlowTarget(){ S.glowTarget = S.finaleDone ? 1 : progress() * 0.55; }
 function saveData(){ return { v: 1, cubes: CUBES.filter(o => o.done).map(o => o.id), masts: MASTS.filter(o => o.done).map(o => o.id), slugs: SLUGS.filter(o => o.done).map(o => o.id), ins: INSIG.filter(o => o.done).map(o => o.id), tallies: S.tallies.slice(-24), mail: S.mailRead, albino: S.albinoFound, briefed: S.briefed, fin: S.finaleDone, x: S.pl.x, z: S.pl.z, sound: S.sound }; }
 function save(){ try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveData())); } catch (e) { /* storage unavailable: progress lives only in this tab */ } }
@@ -2610,7 +2611,7 @@ function applyData(d){
   INSIG.forEach(o => { o.done = has(d.ins, o.id); });
   S.briefed = !!d.briefed; S.finaleDone = !!d.fin; if (typeof d.sound === 'boolean') S.sound = d.sound;
   S.tallies = Array.isArray(d.tallies) ? d.tallies.filter(x => typeof x === 'string' && /^\d+(\/\d+)?$/.test(x)).slice(-24) : []; S.mailRead = Number.isInteger(d.mail) && d.mail >= 0 ? d.mail : 0; S.albinoFound = !!d.albino;
-  if (typeof d.x === 'number' && typeof d.z === 'number'){ S.pl.x = wrap(d.x); S.pl.z = clamp(d.z, BAND_MIN, BAND_MAX); }
+  if (Number.isFinite(d.x) && Number.isFinite(d.z)){ S.pl.x = wrap(d.x); S.pl.z = clamp(d.z, BAND_MIN, BAND_MAX); }
   return true;
 }
 function resetAll(){
@@ -2633,7 +2634,7 @@ function setSoundIcon(){ $('soundWaves').style.display = S.sound ? '' : 'none'; 
 
 function renderLedger(){
   drawMap();
-  $('insigTitle').textContent = `On our coats · ${done(INSIG)} of 8`;
+  $('insigTitle').textContent = `On our coats · ${done(INSIG)} of ${INSIG.length}`;
   const tl = $('tallies'); tl.replaceChildren(...(S.tallies.length ? S.tallies : ['·']).map(x => { const e = document.createElement('span'); e.textContent = x; if (!S.tallies.length) e.className = 'empty'; return e; }));
   const lp = $('lamps'), pass = SELFTEST.checks.filter(c => c.passed).length;
   lp.replaceChildren(...SELFTEST.checks.map(c => { const e = document.createElement('i'); if (!c.passed) e.className = 'out'; e.title = c.name; return e; }), Object.assign(document.createElement('span'), { textContent: `${pass} of ${SELFTEST.checks.length}` }));
@@ -2734,7 +2735,7 @@ function updRitual(dt){
   if (r.t > 2.5 && !r.moths){ r.moths = true; spawnMoths(c, c.y0 || 1.6); }
   if (r.t > 3.0){
     c.done = true; c.p = 1; c.bloom = 0; S.ritual = null; S.mode = 'play';
-    announce(`Incursion resolved, ${done(CUBES)} of 5.`);
+    announce(`Incursion resolved, ${done(CUBES)} of ${CUBES.length}.`);
     setTimeout(() => say(MADRONE, pick(LINES.resolved)), 1200);
     updateGlowTarget(); save(); checkAllDone();
   }
@@ -2759,7 +2760,7 @@ function closeTuner(completed){
   const T = S.tune; S.tune = null; S.mode = 'play';
   if (completed && T){
     T.m.done = true; T.m.slack = 0;
-    announce(`Mast re-tensioned, ${done(MASTS)} of 3.`);
+    announce(`Mast re-tensioned, ${done(MASTS)} of ${MASTS.length}.`);
     setTimeout(() => say(SITKA, 'There she is.'), 500);
     updateGlowTarget(); save(); checkAllDone();
   } else if (T && !T.m.done) T.m.slack = 1;
@@ -2769,7 +2770,7 @@ function survey(o){
   say(MADRONE, 'Easy. Don’t crowd her.', 2.2);
   setTimeout(() => say(MADRONE, `${o.name}. ${o.cm} centimetres. ${o.heading}`, 4.6), 2300);
   AU.bell(659.25, 0.2, 0.05); AU.bell(987.77, 0.45, 0.04);
-  announce(`Banana slug surveyed, ${done(SLUGS)} of 3.`);
+  announce(`Banana slug surveyed, ${done(SLUGS)} of ${SLUGS.length}.`);
   updateGlowTarget(); save(); checkAllDone();
 }
 function collect(o){
