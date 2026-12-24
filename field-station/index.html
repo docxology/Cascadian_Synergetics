@@ -1899,24 +1899,31 @@ function placeBubbles(){
    State, progress, saving
    ========================================================= */
 const done = arr => arr.filter(o => o.done).length;
-const progress = () => (done(CUBES) + done(MASTS) + done(SLUGS)) / 11;
-const allDone = () => done(CUBES) === 5 && done(MASTS) === 3 && done(SLUGS) === 3;
+const TASK_TOTAL = CUBES.length + MASTS.length + SLUGS.length;
+const progress = () => (done(CUBES) + done(MASTS) + done(SLUGS)) / TASK_TOTAL;
+const allDone = () => done(CUBES) === CUBES.length && done(MASTS) === MASTS.length && done(SLUGS) === SLUGS.length;
 function veAmp(){ return S.finaleDone || S.fin ? 1 : progress() * 0.92; }
 function saveData(){ return { v: 1, cubes: CUBES.filter(o => o.done).map(o => o.id), masts: MASTS.filter(o => o.done).map(o => o.id), slugs: SLUGS.filter(o => o.done).map(o => o.id), ins: INSIG.filter(o => o.done).map(o => o.id), albino: ALBINO_OBJ.found, tallies: S.tallies.slice(-24), mail: S.mailRead, briefed: S.briefed, fin: S.finaleDone, x: S.pl.x, z: S.pl.z, yaw: S.pl.yaw, sound: S.sound }; }
 function save(){ try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveData())); } catch (e){ /* storage unavailable: progress lives only in this tab */ } }
 function loadStored(){ try { const raw = localStorage.getItem(SAVE_KEY); return raw ? JSON.parse(raw) : null; } catch (e){ return null; } }
+let restoredPos = null;
 function applyData(d){
   if (!d || d.v !== 1) return false;
   const has = (list, id) => Array.isArray(list) && list.includes(id);
   CUBES.forEach(o => { o.done = has(d.cubes, o.id); o.p = o.done ? 1 : 0; }); MASTS.forEach(o => { o.done = has(d.masts, o.id); o.slack = o.done ? 0 : 1; });
   SLUGS.forEach(o => { o.done = has(d.slugs, o.id); }); INSIG.forEach(o => { o.done = has(d.ins, o.id); });
   ALBINO_OBJ.found = !!d.albino; S.mailRead = Number.isInteger(d.mail) && d.mail >= 0 ? d.mail : 0; S.tallies = Array.isArray(d.tallies) ? d.tallies.filter(x => typeof x === 'string' && /^\d+(\/\d+)?$/.test(x)).slice(-24) : []; S.briefed = !!d.briefed; S.finaleDone = !!d.fin; if (typeof d.sound === 'boolean') S.sound = d.sound;
-  if (typeof d.x === 'number' && typeof d.z === 'number' && hyp(d.x, d.z) < R_WORLD){ S.pl.x = d.x; S.pl.z = d.z; S.pl.yaw = typeof d.yaw === 'number' ? d.yaw : 0; }
+  if (Number.isFinite(d.x) && Number.isFinite(d.z) && hyp(d.x, d.z) < R_WORLD){
+    const yaw = Number.isFinite(d.yaw) ? d.yaw : 0;
+    restoredPos = { x: d.x, z: d.z, yaw };
+    S.pl.x = d.x; S.pl.z = d.z; S.pl.yaw = yaw;
+  }
   return true;
 }
 function resetAll(){
   CUBES.forEach(o => { o.done = false; o.p = 0; }); MASTS.forEach(o => { o.done = false; o.slack = 1; }); SLUGS.forEach(o => { o.done = false; }); INSIG.forEach(o => { o.done = false; });
   ALBINO_OBJ.found = false; S.tallies = []; S.mailRead = 0; MAILBOX.waiting = true; S.briefed = false; S.finaleDone = false; S.fin = null; S.pl.x = SPAWN.x; S.pl.z = SPAWN.z; S.pl.yaw = SPAWN.yaw; S.pl.pitch = 0.04;
+  restoredPos = null;
   SITKA.x = -2; SITKA.z = 51; MADRONE.x = 2; MADRONE.z = 51; refreshPins(); syncDoneVisuals(); save();
 }
 function syncDoneVisuals(){
@@ -1978,17 +1985,17 @@ function drawQuad(){
 }
 function renderLedger(){
   drawMap();
-  $('insigTitle').textContent = `On our coats · ${done(INSIG)} of 8`;
+  $('insigTitle').textContent = `On our coats · ${done(INSIG)} of ${INSIG.length}`;
   const tl = $('tallies'); tl.replaceChildren(...(S.tallies.length ? S.tallies : ['·']).map(x => { const e = document.createElement('span'); e.textContent = x; if (!S.tallies.length) e.className = 'empty'; return e; }));
   const lp = $('lamps'), pass = SELFTEST.checks.filter(c => c.passed).length;
   lp.replaceChildren(...SELFTEST.checks.map(c => { const e = document.createElement('i'); if (!c.passed) e.className = 'out'; e.title = c.name; return e; }), Object.assign(document.createElement('span'), { textContent: `${pass} of ${SELFTEST.checks.length}` }));
   $('insig').innerHTML = INSIG.map(o => `<div class="badge${o.done ? '' : ' locked'}"><svg aria-hidden="true"><use href="#g-${o.done ? o.glyph : 'quadray'}"/></svg><span>${o.done ? o.name : '—'}</span></div>`).join('');
 }
 function drawMap(){
-  const c = $('map'), g = c.getContext('2d'), w = c.width, cx = w / 2, cy = w / 2, k = (w * 0.44) / 112;
+  const c = $('map'), g = c.getContext('2d'), w = c.width, cx = w / 2, cy = w / 2, k = (w * 0.44) / R_WORLD;
   const at = (x, z) => [cx + x * k, cy + z * k];
   g.clearRect(0, 0, w, w);
-  g.strokeStyle = 'rgba(96,64,42,0.35)'; g.lineWidth = 2; g.setLineDash([6, 8]); g.beginPath(); g.arc(cx, cy, 112 * k, 0, TAU); g.stroke(); g.setLineDash([]);
+  g.strokeStyle = 'rgba(96,64,42,0.35)'; g.lineWidth = 2; g.setLineDash([6, 8]); g.beginPath(); g.arc(cx, cy, R_WORLD * k, 0, TAU); g.stroke(); g.setLineDash([]);
   g.strokeStyle = 'rgba(96,64,42,0.75)'; g.lineWidth = 3; g.beginPath(); for (let i = 0; i <= 180; i++){ const a = i / 180 * TAU, r = BEAT_R * (1 + Math.sin(i * 0.9) * 0.008); const q = at(Math.sin(a) * r, Math.cos(a) * r); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); } g.stroke();
   g.strokeStyle = 'rgba(80,120,140,0.75)'; g.lineWidth = 5; g.beginPath(); CREEK.forEach((p, i) => { const q = at(p[0], p[1]); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); g.stroke();
   let q = at(POOL.x, POOL.z); g.fillStyle = 'rgba(120,150,160,0.35)'; g.beginPath(); g.arc(q[0], q[1], POOL.r * k, 0, TAU); g.fill();
@@ -2006,7 +2013,7 @@ function drawMap(){
   const me = at(S.pl.x, S.pl.z), fy = S.pl.yaw;
   g.save(); g.translate(me[0], me[1]); g.rotate(-fy); g.fillStyle = '#1b2823'; g.beginPath(); g.moveTo(0, -13); g.lineTo(8, 8); g.lineTo(-8, 8); g.closePath(); g.fill(); g.restore();
   g.font = 'italic 21px "Fraunces", Georgia, serif'; g.fillStyle = 'rgba(27,40,35,0.55)'; g.textAlign = 'center';
-  g.fillText(S.finaleDone ? 'the grove holds' : allDone() ? 'to the Ring' : 'the beat, 48 m out', cx, cy + 30);
+  g.fillText(S.finaleDone ? 'the grove holds' : allDone() ? 'to the Ring' : `the beat, ${BEAT_R} m out`, cx, cy + 30);
   g.textAlign = 'left';
 }
 
@@ -2155,7 +2162,7 @@ function updRitual(dt){
   if (r.t > 3.0){
     c.done = true; c.p = 1; co.bloom = 0; S.ritual = null; S.mode = 'play'; shaft.visible = false; beams.material.opacity = 0;
     co.grp.visible = false; co.cairn.visible = true; co.cairnGlow.visible = true; co.gridMat.map = TEX.tri; co.gridMat.needsUpdate = true;
-    announce(`Incursion resolved, ${done(CUBES)} of 5.`); setTimeout(() => say(MADRONE, pick(LINES.resolved)), 1200);
+    announce(`Incursion resolved, ${done(CUBES)} of ${CUBES.length}.`); setTimeout(() => say(MADRONE, pick(LINES.resolved)), 1200);
     S.glowTarget = progress() * 0.6; save(); checkAllDone();
   }
 }
@@ -2169,7 +2176,7 @@ function pluck(){
 }
 function closeTuner(completed){
   const T = S.tune; S.tune = null; S.mode = 'play'; ui.tune.hidden = true;
-  if (completed && T){ T.m.done = true; T.m.slack = 0; announce(`Mast re-tensioned, ${done(MASTS)} of 3.`); setTimeout(() => say(SITKA, 'There she is.'), 500); S.glowTarget = progress() * 0.6; save(); checkAllDone(); }
+  if (completed && T){ T.m.done = true; T.m.slack = 0; announce(`Mast re-tensioned, ${done(MASTS)} of ${MASTS.length}.`); setTimeout(() => say(SITKA, 'There she is.'), 500); S.glowTarget = progress() * 0.6; save(); checkAllDone(); }
   else if (T && !T.m.done) T.m.slack = 1;
 }
 function drawTune(){
@@ -2187,7 +2194,7 @@ function drawTune(){
 function survey(o){
   o.done = true; S.pl.kneelT = 3.6; slugObjs[SLUGS.indexOf(o)].tag.visible = true;
   say(MADRONE, 'Easy. Don’t crowd her.', 2.2); setTimeout(() => say(MADRONE, `${o.name}. ${o.cm} centimetres. ${o.heading}`, 4.6), 2300);
-  AU.bell(659.25, 0.2, 0.05); AU.bell(987.77, 0.45, 0.04); announce(`Banana slug surveyed, ${done(SLUGS)} of 3.`);
+  AU.bell(659.25, 0.2, 0.05); AU.bell(987.77, 0.45, 0.04); announce(`Banana slug surveyed, ${done(SLUGS)} of ${SLUGS.length}.`);
   S.glowTarget = progress() * 0.6; save(); checkAllDone();
 }
 function collect(o){ o.done = true; insigObjs[INSIG.indexOf(o)].grp.visible = false; AU.bell(1174.66, 0, 0.05); AU.bell(1567.98, 0.12, 0.04); refreshPins(); syncDoneVisuals(); announce(`Found the ${o.name}.`); if (o.owner === 0) say(MADRONE, `${o.name}. That one’s yours.`, 3.4); else say(o.owner === 1 ? SITKA : MADRONE, `${o.name}. I’ll wear it.`, 3.4); save(); }
@@ -2544,8 +2551,8 @@ window.addEventListener('blur', () => keys.clear());
 function begin(){
   AU.start(); AU.setMute(!S.sound); setSoundIcon();
   ui.hud.hidden = false; closeModals();
-  const pl = S.pl, saved = loadStored(), ok = saved && typeof saved.x === 'number' && typeof saved.z === 'number' && hyp(saved.x, saved.z) < R_WORLD;
-  if (ok){ pl.x = saved.x; pl.z = saved.z; pl.yaw = typeof saved.yaw === 'number' && Number.isFinite(saved.yaw) ? saved.yaw : 0; }
+  const pl = S.pl, saved = restoredPos;
+  if (saved){ pl.x = saved.x; pl.z = saved.z; pl.yaw = saved.yaw; }
   else { pl.x = SPAWN.x; pl.z = SPAWN.z; pl.yaw = SPAWN.yaw; }
   pl.pitch = 0.04; pl.walkYaw = pl.yaw;
   SITKA.x = pl.x - 3; SITKA.z = pl.z - 4.4; MADRONE.x = pl.x + 3; MADRONE.z = pl.z - 4.4;
