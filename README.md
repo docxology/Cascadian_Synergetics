@@ -90,9 +90,19 @@ output/pdf/                the rendered paper and the digests binding it to its 
 
 ## Development
 
-The [documentation index](docs/README.md) links to the game build, geometry,
+Working on the repository needs Node 20 or newer and Python 3; there are no
+packages to install. From the repository root:
+
+```bash
+node tools/build.mjs
+node tests/check.mjs
+node tools/ci.mjs
+```
+
+CI is local only; there is no hosted workflow. The
+[documentation index](docs/README.md) links to the game build, geometry,
 local CI, contributed code, and paper source. See
-[Develop and verify](docs/development.md) for the commands.
+[Develop and verify](docs/development.md) for the details.
 
 ## The paper
 
