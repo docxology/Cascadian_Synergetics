@@ -36,3 +36,11 @@ Version 0.5.1 is declared in `package.json`, `CITATION.cff`, `docs/manuscript/co
 the repository-standard tests pass; the repository's own test suite passes as
 recorded in its CI or local run. Do not hand-edit generated artifacts such as
 `docs/api/index.md` or `output/manuscript/render_manifest.json`.
+
+## Helper coverage gate
+
+```bash
+npm run test:unit
+```
+
+Runs the layered Node helper tests for `tools/build.mjs`, `tools/vendor.mjs`, and `tools/facts.mjs` with built-in test coverage and enforces the configured line, branch, and function floors. `npm test` remains the separate full artifact integration gate.

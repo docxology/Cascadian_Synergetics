@@ -21,6 +21,8 @@ jobs:
           node-version: "22"
       - name: Run local game checks
         run: npm test
+      - name: Run helper unit tests with coverage thresholds
+        run: npm run test:unit
       - name: Run repository CI script
         run: npm run ci
 
