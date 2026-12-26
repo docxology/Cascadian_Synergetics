@@ -1,0 +1,20 @@
+{
+  "title": "Cascadian Synergetics",
+  "version": "0.5.1",
+  "description": "Two patrols through a fog-bound Cascadian redwood grove, where the Office of Synergetics Services keeps space from growing square.",
+  "license": "MIT",
+  "upload_type": "software",
+  "creators": [
+    {
+      "name": "Friedman, Daniel Ari",
+      "orcid": "0000-0001-6232-9096"
+    }
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "10.5281/zenodo.24511763",
+      "scheme": "doi",
+      "relation": "isVersionOf"
+    }
+  ]
+}
