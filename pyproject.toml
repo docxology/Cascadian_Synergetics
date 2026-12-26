@@ -1,0 +1,6 @@
+[project]
+name = "cascadian-synergetics"
+version = "0.5.1"
+description = "Two patrols through a fog-bound Cascadian redwood grove, where the Office of Synergetics Services keeps space from growing square."
+requires-python = ">=3.11"
+dependencies = []
