@@ -255,9 +255,20 @@ function walk(dir) {
   return out;
 }
 const sha256 = data => createHash('sha256').update(data).digest('hex');
+/* The repository-standard surfaces add a token-free hydrated mirror
+   (docs/manuscript/resolved/), a figures placeholder README, and the ordered
+   `files` metadata block appended to config.yaml. The template renderer reads
+   none of those, so they are excluded from the digest that binds the tracked
+   PDF to its rendered sources. */
 export function manuscriptDigest() {
-  const files = [...walk(MANUSCRIPT), ...walk('docs/images'), 'scripts/make_figures.py', 'scripts/z_generate_manuscript_variables.py', 'scripts/stage_validation_evidence.py'];
-  const lines = files.map(p => `${p}\0${sha256(readFileSync(join(ROOT, p)))}\n`);
+  const files = [...walk(MANUSCRIPT), ...walk('docs/images'), 'scripts/make_figures.py', 'scripts/z_generate_manuscript_variables.py', 'scripts/stage_validation_evidence.py']
+    .filter(p => !p.startsWith(`${MANUSCRIPT}/resolved/`) && p !== `${MANUSCRIPT}/figures/README.md`);
+  const lines = files.map(p => {
+    const data = p === `${MANUSCRIPT}/config.yaml`
+      ? readFileSync(join(ROOT, p), 'utf8').replace(/\n# Canonical ordered section list[\s\S]*$/, '')
+      : readFileSync(join(ROOT, p));
+    return `${p}\0${sha256(data)}\n`;
+  });
   lines.push(`tokens\0${sha256(JSON.stringify(tokens()))}\n`, `series\0${sha256(JSON.stringify(series()))}\n`);
   return { digest: sha256(lines.join('')), files: files.length };
 }

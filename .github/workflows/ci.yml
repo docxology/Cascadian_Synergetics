@@ -10,13 +10,36 @@ permissions:
   contents: read
 
 jobs:
-  ci:
+  test:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Run the local gate on the clean committed tree
+      - name: Run local game checks
+        run: npm test
+      - name: Run repository CI script
         run: npm run ci
+
+  compliance:
+    name: Repository standard compliance
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # actions/setup-python@v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install compliance tooling
+        run: python -m pip install pytest pyyaml
+      - name: Check version consistency
+        run: python scripts/check_versioning.py --root .
+      - name: Validate manuscript sources
+        run: python scripts/render_manuscript.py --root . --validate-only
+      - name: Run repository-standard tests
+        run: python -m pytest --noconftest tests/test_repository_standard.py -q
+
