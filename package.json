@@ -9,6 +9,7 @@
     "ci": "node tools/ci.mjs",
     "build": "node tools/build.mjs",
     "test": "node tests/check.mjs",
+    "test:unit": "node --test --experimental-test-coverage --test-coverage-lines=80 --test-coverage-branches=60 --test-coverage-functions=80 tests/unit/*.test.mjs",
     "vendor": "node tools/vendor.mjs",
     "vendor:upstream": "node tools/vendor.mjs --upstream",
     "fixtures": "python3 -I tools/quadmath_fixtures.py",
@@ -19,6 +20,6 @@
     "social": "node scripts/capture_screenshots.mjs --set social"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   }
 }
