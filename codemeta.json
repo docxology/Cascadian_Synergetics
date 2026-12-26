@@ -1,0 +1,18 @@
+{
+  "name": "cascadian-synergetics",
+  "version": "0.5.1",
+  "datePublished": "2026-12-24",
+  "description": "Two single-file browser games in a fog-bound Cascadian redwood grove: Cascadian Field Station and Office of Synergetics Services.",
+  "license": "https://spdx.org/licenses/MIT",
+  "codeRepository": "https://github.com/docxology/Cascadian_Synergetics",
+  "programmingLanguage": [
+    "JavaScript",
+    "Python"
+  ],
+  "author": [
+    {
+      "name": "Daniel Ari Friedman",
+      "url": "https://orcid.org/0000-0001-6232-9096"
+    }
+  ]
+}

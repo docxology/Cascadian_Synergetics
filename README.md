@@ -126,3 +126,7 @@ Notes on the geometry and on the real Cascadia behind the grove are in the [docu
 ## License
 
 MIT for this repository's own code. See [LICENSE](LICENSE) and [CITATION.cff](CITATION.cff). The files in `vendor/` keep their upstream Apache-2.0 licence, whose text is beside them, and `lib/tetravolume.js` is a port of Apache-2.0 code that says so in its header.
+
+## Release metadata
+
+Version 0.5.1 is recorded in `package.json`, `CITATION.cff`, `VERSION`, `codemeta.json`, and `.zenodo.json` (DOI 10.5281/zenodo.24511763); release history lives in [CHANGELOG.md](CHANGELOG.md). `npm run ci` runs the local clean-tree gate and is invoked by `.github/workflows/ci.yml`.
