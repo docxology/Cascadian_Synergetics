@@ -19,7 +19,9 @@ After any edit, run `node tools/build.mjs` and `node tests/check.mjs`, and commi
 - The spliced code shares the game's scope. A new game-level name must not collide with `Quadray`, `ROOT2`, `S3`, `SYNERGETICS`, `angleBetweenQuadrays`, `verifyRoundTrip`, `verifyGeometricIdentities`, `quadrayComponents`, `bareissDeterminant`, `aceMatrix`, `aceTetravolume`, `aceTetravolumeExact` or `IVM_NEIGHBOR_MOVES`, `jitterbug`, `jitterVolume`, `ivmLattice`, `latticeAddress` or `veSolid`. A collision is a parse error, which `tests/check.mjs` catches.
 - Keep the conventions straight: the lattice and its addresses use QuadCraft's frame (one lattice edge is two units), the compass uses its own unit rays with one pointing up, and QuadMath's embedding is QuadCraft's times √2 with b and c exchanged. `docs/imports.md` has the bridges; the checks hold them.
 
-CI is local only: `node tools/ci.mjs` checks a clean export of a commit, and `.githooks/pre-push` runs it before every push (`git config core.hooksPath .githooks`). Do not add a GitHub Actions workflow; nothing here should depend on hosted runners or billing.
+## Verification
+
+Keep the clean-commit gate runnable locally. `npm run ci` invokes `node tools/ci.mjs` on an export of HEAD. With `git config core.hooksPath .githooks`, the pre-push hook checks each pushed ref tip. The [CI workflow](.github/workflows/ci.yml) defines the same gate plus helper and compliance checks when GitHub Actions is enabled. Actions is disabled here. Run the checks locally and keep the evidence with the proposed change. Keep external action references pinned to reviewed full commit IDs. See [verification](docs/verification.md) for commands and prerequisites.
 
 ## The manuscript
 

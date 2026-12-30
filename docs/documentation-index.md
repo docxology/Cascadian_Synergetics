@@ -58,5 +58,5 @@ Complete index of the repository-standard documentation surfaces and the reposit
 | [manuscript/resolved/10_availability.md](manuscript/resolved/10_availability.md) | Availability {#sec:availability} |
 | [manuscript/resolved/99_references.md](manuscript/resolved/99_references.md) | References {#sec:references} |
 | [manuscript-build.md](manuscript-build.md) | Build the paper with pinned Template |
-| [releases/v0.5.1.md](releases/v0.5.1.md) | v0.5.1 — 2026-12-26 |
+| [releases/v0.5.1.md](releases/v0.5.1.md) | v0.5.1 — 2026-11-24 |
 | [synergetics.md](synergetics.md) | The geometry in the grove |

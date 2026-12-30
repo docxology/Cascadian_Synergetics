@@ -15,7 +15,10 @@ test('token names and computed facts cover the manuscript contract', () => {
   assert.equal(map.FIXTURE_CASES, facts.fixtureCases);
   assert.equal(map.A_MODULE_COUNT, '24');
   assert.equal(map.CUBE_CORNERS, '4');
+  // The paper uses the tagged software's citation even on an unreleased build.
   assert.equal(map.VERSION, '0.5.1');
+  assert.equal(map.VERSION_DOI, '10.5281/zenodo.24511763');
+  assert.equal(map.CONCEPT_DOI, '10.5281/zenodo.24508082');
   assert.ok(Object.values(map).every(v => typeof v === 'string' && v.length > 0));
 });
 

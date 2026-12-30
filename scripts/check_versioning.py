@@ -4,13 +4,26 @@
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import tomllib
+from datetime import date
 from pathlib import Path
 
-VERSION_PATTERN = re.compile(
-    r"^(?:\d{4}\.\d{1,2}\.\d{1,2}(?:\.\d+)?|\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?)$"
-)
+import yaml
+
+
+def is_calver(value: str) -> bool:
+    """Accept zero-padded Gregorian dates only."""
+    if not re.fullmatch(r"[0-9]{4}\.[0-9]{2}\.[0-9]{2}", value):
+        return False
+    try:
+        date.fromisoformat(value.replace(".", "-"))
+    except ValueError:
+        return False
+    return True
+
+
 _CITATION_VERSION = re.compile(r'^version:\s*["\']?([^"\'\s#]+)', re.MULTILINE)
 _PACKAGE_VERSION = re.compile(r'^__version__\s*=\s*["\']([^"\']+)["\']', re.MULTILINE)
 _CHANGELOG_HEADING = re.compile(r"^##\s+\[?([^\]\s]+)\]?", re.MULTILINE)
@@ -72,12 +85,21 @@ def main(argv: list[str] | None = None) -> int:
     check("versioning.pyproject", bool(recorded), f"pyproject version: {recorded!r}")
     check(
         "versioning.format",
-        bool(recorded and VERSION_PATTERN.match(recorded)),
-        f"version {recorded!r} should be SemVer/CalVer",
+        is_calver(recorded or ""),
+        f"expected a YYYY.MM.DD date, found {recorded!r}",
     )
     cited_match = _CITATION_VERSION.search(_read(root / "CITATION.cff"))
     cited = cited_match.group(1) if cited_match else None
     check("versioning.citation", cited == recorded, f"CITATION.cff version: {cited!r}")
+    for filename in ("package.json", "codemeta.json", ".zenodo.json"):
+        version = json.loads(_read(root / filename)).get("version")
+        check(f"versioning.{filename}", version == recorded, f"{filename} version: {version!r}")
+    version = _read(root / "VERSION").strip()
+    check("versioning.VERSION", version == recorded, f"VERSION: {version!r}")
+    config = yaml.safe_load(_read(root / "docs/manuscript/config.yaml"))
+    for part, key in (("paper", "version"), ("publication", "intended_version")):
+        value = config[part].get(key)
+        check(f"versioning.{part}", value == recorded, f"{part}.{key}: {value!r}")
     pkg_name, pkg_ver = package_version(root)
     if pkg_name is not None:
         check(
@@ -90,7 +112,7 @@ def main(argv: list[str] | None = None) -> int:
     check(
         "versioning.changelog.latest",
         newest == recorded,
-        f"newest CHANGELOG release {newest!r} vs pyproject {recorded!r}",
+        f"newest CHANGELOG version {newest!r} vs pyproject {recorded!r}",
     )
     for line in lines:
         print(line)

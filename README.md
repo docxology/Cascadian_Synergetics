@@ -90,8 +90,8 @@ output/pdf/                the rendered paper and the digests binding it to its 
 
 ## Development
 
-Working on the repository needs Node 20 or newer and Python 3; there are no
-packages to install. From the repository root:
+Use Node 22 or newer and Python 3 for the local game checks. These checks
+need no npm packages. From the repository root, run the following commands.
 
 ```bash
 node tools/build.mjs
@@ -99,8 +99,12 @@ node tests/check.mjs
 node tools/ci.mjs
 ```
 
-CI is local only; there is no hosted workflow. The
-[documentation index](docs/README.md) links to the game build, geometry,
+`npm run ci` runs the clean-commit check locally without a hosted runner.
+The [CI workflow](.github/workflows/ci.yml) defines the checks for pull
+requests, pushes to `main` and manual runs when GitHub Actions is enabled.
+Actions is disabled here, so run the local gates before pushing. See
+[verification](docs/verification.md) for the commands and prerequisites.
+The [documentation index](docs/README.md) links to the game build, geometry,
 local CI, contributed code, and paper source. See
 [Develop and verify](docs/development.md) for the details.
 
@@ -129,4 +133,8 @@ MIT for this repository's own code. See [LICENSE](LICENSE) and [CITATION.cff](CI
 
 ## Release metadata
 
-Version 0.5.1 is recorded in `package.json`, `CITATION.cff`, `VERSION`, `codemeta.json`, and `.zenodo.json` (DOI 10.5281/zenodo.24511763); release history lives in [CHANGELOG.md](CHANGELOG.md). `npm run ci` runs the local clean-tree gate and is invoked by `.github/workflows/ci.yml`.
+Development uses the planned CalVer `2026.12.30`. This build has no release
+date or DOI. The [v0.5.1 citation](docs/releases/v0.5.1/CITATION.cff) records
+the published software and paper from 2026-11-24. See the
+[versioning guide](docs/guides/versioning-and-releases.md) and
+[changelog](CHANGELOG.md).

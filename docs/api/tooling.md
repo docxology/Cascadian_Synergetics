@@ -1,7 +1,7 @@
 # Local commands
 
 Run these commands from the repository root. The local Node gate requires
-Node 20 or later and uses the committed fixtures.
+Node 22 or later and uses the committed fixtures.
 
 | Command | Inputs and effects |
 | --- | --- |

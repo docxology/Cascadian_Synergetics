@@ -30,5 +30,6 @@ README/CI/docs presence. Run it with:
 python -m pytest --noconftest tests/test_repository_standard.py -q
 ```
 
-CI in `.github/workflows/` invokes this test in a `compliance` job alongside
-version, manuscript, and API-doc checks.
+When GitHub Actions is enabled, the workflow's `compliance` job runs this
+test alongside version and manuscript checks. Actions is disabled here.
+Follow the [local verification guide](../verification.md).

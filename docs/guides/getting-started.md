@@ -1,6 +1,6 @@
 # Getting started — Cascadian_Synergetics
 
-Node.js >= 20 (see `package.json`). No npm dependencies need to be installed for the local checks; `npm test` runs `tests/check.mjs`.
+Node.js >= 22 (see `package.json`). No npm dependencies need to be installed for the local checks; `npm test` runs `tests/check.mjs`.
 
 ## Repository layout
 

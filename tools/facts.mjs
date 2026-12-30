@@ -120,17 +120,21 @@ function aModules(G, TET_V) {
   return { count: mods.length, share: [...shares][0].split('/'), hand: left, xyz };
 }
 
-/* The addresses the paper prints: the repository and its Pages site from CITATION.cff, the imports from the vendor lock,
-   the archive's DOIs from CITATION.cff. A game's address must be a folder this repository builds and Pages serves. */
+/* The paper studies one archived release. Its citation supplies the release
+   version and both archive links even when the cover is an unreleased build. */
+const STUDY_CITATION = 'docs/releases/v0.5.1/CITATION.cff';
 function links(lock) {
-  const cff = read('CITATION.cff'), field = name => (cff.match(new RegExp(`^${name}:\\s*"?([^"\\s]+)"?`, 'm')) || [])[1];
+  const cff = read(STUDY_CITATION), current = read('CITATION.cff');
+  const field = (name, source = cff) => (source.match(new RegExp(`^${name}:\\s*"?([^"\\s]+)"?`, 'm')) || [])[1];
   const ids = [...cff.matchAll(/^\s*-\s*type:\s*doi\s*\n\s*value:\s*(\S+)\s*\n\s*description:\s*"([^"]*)"/gm)].map(m => ({ doi: m[1], about: m[2] }));
-  const concept = ids.find(i => /concept/i.test(i.about)), play = field('url'), repo = field('repository-code');
-  if (!play || !play.endsWith('/') || !repo || !concept || !field('doi')) throw new Error('CITATION.cff: needs url (ending in /), repository-code, doi and a concept DOI identifier');
+  const concept = ids.find(i => /concept/i.test(i.about)), play = field('url', current), repo = field('repository-code', current);
+  if (!play || !play.endsWith('/') || !repo) throw new Error('CITATION.cff: needs url (ending in /) and repository-code');
+  if (!concept || !field('doi') || !ids.some(i => i.doi === field('doi')) || STUDY_CITATION !== `docs/releases/v${field('version')}/CITATION.cff`)
+    throw new Error(`${STUDY_CITATION}: inconsistent archived version or DOIs`);
   for (const game of ['field-station', 'storybook']) if (!existsSync(join(ROOT, game, 'index.html'))) throw new Error(`${game}/index.html is missing, so ${play}${game}/ would serve nothing`);
   const repoOf = name => lock.sources.find(s => s.name === name).repository;
   return {
-    repositoryUrl: repo, playUrl: play, fieldStationUrl: `${play}field-station/`, storybookUrl: `${play}storybook/`,
+    version: field('version'), repositoryUrl: repo, playUrl: play, fieldStationUrl: `${play}field-station/`, storybookUrl: `${play}storybook/`,
     quadcraftUrl: repoOf('quadcraft'), quadmathUrl: repoOf('quadmath'), versionDoi: field('doi'), conceptDoi: concept.doi,
   };
 }
@@ -190,7 +194,6 @@ export function computeFacts() {
     sbPeriods: String(Math.round(SB.loop / (SB.edge * Math.SQRT2))),
     sbEdge: SB.edge.toFixed(2),
     // what the repository pins
-    version: JSON.parse(read('package.json')).version,
     quadcraftCommit: src('quadcraft').commit.slice(0, 7),
     quadmathCommit: src('quadmath').commit.slice(0, 7),
     quadmathDoi: src('quadmath').doi,
@@ -261,7 +264,7 @@ const sha256 = data => createHash('sha256').update(data).digest('hex');
    none of those, so they are excluded from the digest that binds the tracked
    PDF to its rendered sources. */
 export function manuscriptDigest() {
-  const files = [...walk(MANUSCRIPT), ...walk('docs/images'), 'scripts/make_figures.py', 'scripts/z_generate_manuscript_variables.py', 'scripts/stage_validation_evidence.py']
+  const files = [...walk(MANUSCRIPT), ...walk('docs/images'), 'scripts/make_figures.py', 'scripts/z_generate_manuscript_variables.py', 'scripts/stage_validation_evidence.py', 'data/manuscript_measurements.json']
     .filter(p => !p.startsWith(`${MANUSCRIPT}/resolved/`) && p !== `${MANUSCRIPT}/figures/README.md`);
   const lines = files.map(p => {
     const data = p === `${MANUSCRIPT}/config.yaml`
@@ -397,6 +400,10 @@ export function manuscriptProblems(T = tokens()) {
   const field = name => (cfg.match(new RegExp(`^\\s*${name}:\\s*"?([^"\\s#]*)"?`, 'm')) || [])[1] || '';
   const published = field('last_published_version'), versionDoi = field('version_doi'), cffDoi = (cff.match(/^doi:\s*(\S+)/m) || [])[1] || '';
   const isDoi = v => /^10\.\d{4,9}\/\S+$/.test(v);
+  if (status === 'unreleased' && (cffDoi || /^date-released:/m.test(cff) || field('doi') || versionDoi || field('version_record')))
+    out.push('Unreleased builds must not claim a published DOI, record or release date');
+  if (status === 'published' && (!cffDoi || !published || !versionDoi))
+    out.push('A published build requires its last published version and matching DOI');
   if (Boolean(published) !== Boolean(versionDoi)) out.push(`${MANUSCRIPT}/config.yaml: last_published_version and version_doi must be given together`);
   if (status === 'published' && published && published !== pkg) out.push(`${MANUSCRIPT}/config.yaml: release_status is published but the last published version is ${published}, not ${pkg}`);
   if (status === 'unreleased' && published && published === pkg) out.push(`${MANUSCRIPT}/config.yaml: release_status is unreleased but ${pkg} is the last published version`);

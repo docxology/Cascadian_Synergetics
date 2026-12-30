@@ -7,10 +7,15 @@ manuscript file contracts, version consistency, and API/verification surfaces.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
+import subprocess
+import sys
 import tomllib
 from pathlib import Path
+
+import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -160,6 +165,72 @@ def test_version_consistency() -> None:
         )
         assert match is not None, "Cargo workspace version missing"
         assert match.group(1) == version, "Cargo workspace version != package version"
+
+
+def test_workflow_pins_actions_and_documents_the_local_gate() -> None:
+    path = ".github/workflows/ci.yml"
+    jobs = yaml.safe_load(_read(path))["jobs"]
+    steps = [step for job in jobs.values() for step in job.get("steps", [])]
+    for entry in [*jobs.values(), *steps]:
+        action = entry.get("uses")
+        if action and not action.startswith("./"):
+            assert re.fullmatch(r"[^@]+@[0-9a-f]{40}", action), action
+    assert any(step.get("run") == "npm run ci" for step in steps)
+    node, = [step for step in steps if step.get("uses", "").startswith("actions/setup-node@")]
+    assert str(node["with"]["node-version"]) == "22"
+
+    for doc in ("README.md", "AGENTS.md", "docs/development.md", "docs/verification.md"):
+        text = _read(doc)
+        assert path in text and "`npm run ci`" in text, doc
+        assert "disabled" in text.lower(), doc
+        assert not re.search(r"CI is local only|no (?:hosted|GitHub Actions) workflow", text, re.I), doc
+
+
+def test_archive_identity_and_planned_build() -> None:
+    archive = (ROOT / "docs/releases/v0.5.1/CITATION.cff").read_bytes()
+    assert hashlib.sha256(archive).hexdigest() == "5141aff5608df45b02c1eb65c1bd32f878f0050fd27dc7cc563f344a331e780a"
+    released = yaml.safe_load(archive)
+    assert released["version"] == "0.5.1"
+    assert released["doi"] == "10.5281/zenodo.24511763"
+    current = yaml.safe_load(_read("CITATION.cff"))
+    assert any(ref.get("doi") == released["doi"] and ref.get("version") == released["version"]
+               for ref in current["references"])
+    config = yaml.safe_load(_read("docs/manuscript/config.yaml"))
+    publication = config["publication"]
+    version = current["version"]
+    assert config["paper"]["version"] == publication["intended_version"] == version
+    assert _read("VERSION").strip() == version
+    assert publication["release_status"] == "unreleased"
+    assert {"doi", "version_doi", "version_record", "date_released"}.isdisjoint(publication)
+    assert {"doi", "date-released", "identifiers"}.isdisjoint(current)
+    assert "datePublished" not in json.loads(_read("codemeta.json"))
+    assert {"doi", "publication_date", "related_identifiers"}.isdisjoint(json.loads(_read(".zenodo.json")))
+    assert _read("CHANGELOG.md").count(f"## [{version}] (planned)") == 1
+
+
+def test_calendar_and_manifest_drift(tmp_path: Path) -> None:
+    filenames = ("pyproject.toml", "VERSION", "CITATION.cff", "package.json", "codemeta.json",
+                 ".zenodo.json", "docs/manuscript/config.yaml", "CHANGELOG.md")
+    current = _read("VERSION").strip()
+
+    def check(version: str, mismatch: bool = False) -> int:
+        for name in filenames:
+            target = tmp_path / name
+            target.parent.mkdir(exist_ok=True, parents=True)
+            value = current if mismatch and name == "codemeta.json" else version
+            target.write_text(_read(name).replace(current, value), encoding="utf-8")
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "scripts/check_versioning.py"), "--root", str(tmp_path)],
+            capture_output=True, text=True,
+        )
+        assert "ok=" in result.stdout, result.stderr
+        return result.returncode
+
+    assert check("2027.01.02") == 0
+    assert check("2027.12.20") == 0
+    assert check("2027.02.29") == 1
+    assert check("2027.1.2") == 1
+    assert check("2027.01.02", mismatch=True) == 1
 
 
 def test_api_and_verification_surfaces() -> None:

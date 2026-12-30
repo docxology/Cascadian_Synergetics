@@ -1,0 +1,74 @@
+cff-version: 1.2.0
+message: "If you use or adapt this work, please cite it as below."
+title: "Cascadian Synergetics"
+type: software
+authors:
+  - family-names: Friedman
+    given-names: Daniel Ari
+    orcid: "https://orcid.org/0000-0001-6232-9096"
+repository-code: "https://github.com/docxology/Cascadian_Synergetics"
+url: "https://docxology.github.io/Cascadian_Synergetics/"
+license: MIT
+version: 0.5.1
+date-released: 2026-11-24
+doi: 10.5281/zenodo.24511763
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.24511763
+    description: "Zenodo record of release 0.5.1: the paper and the source at tag v0.5.1"
+  - type: doi
+    value: 10.5281/zenodo.24511112
+    description: "Zenodo record of release 0.5.0, which extended the paper"
+  - type: doi
+    value: 10.5281/zenodo.24508085
+    description: "Zenodo record of release 0.4.0, the first to carry the paper"
+  - type: doi
+    value: 10.5281/zenodo.24508082
+    description: "Zenodo concept DOI: every archived release"
+abstract: >-
+  Two playable patrols through a fog-bound Cascadian redwood grove, built around
+  the Office of Synergetics Services gallery: a first-person Three.js field
+  station and a 2.5D storybook patrol. Synergetic geometry (the jitterbug,
+  quadray coordinates, the isotropic vector matrix, tensegrity, Fuller's A
+  modules) is shown in play rather than explained. Both games run QuadCraft's
+  quadray code and a tested port of QuadMath's exact tetravolume, and a paper in
+  docs/manuscript, rendered through docxology/template, describes the geometry
+  and how each claim about it is checked.
+keywords:
+  - synergetics
+  - Buckminster Fuller
+  - quadray coordinates
+  - jitterbug
+  - isotropic vector matrix
+  - tensegrity
+  - Cascadia
+  - coast redwoods
+  - game
+references:
+  - type: software
+    title: "QuadCraft"
+    authors:
+      - family-names: Friedman
+        given-names: Daniel Ari
+        orcid: "https://orcid.org/0000-0001-6232-9096"
+    repository-code: "https://github.com/docxology/QuadCraft"
+    license: Apache-2.0
+    commit: 6b5e65fc8cb746de0e827d13a8fcad41c8fd18d1
+  - type: software
+    title: "QuadMath"
+    authors:
+      - family-names: Friedman
+        given-names: Daniel Ari
+        orcid: "https://orcid.org/0000-0001-6232-9096"
+    repository-code: "https://github.com/docxology/QuadMath"
+    license: Apache-2.0
+    commit: 6e1f004e2a541bae374da973f7821d616cef66b1
+  - type: report
+    title: "QuadMath: Analytical Review of Quadray Coordinates (4D)"
+    authors:
+      - family-names: Friedman
+        given-names: Daniel Ari
+        orcid: "https://orcid.org/0000-0001-6232-9096"
+    year: 2025
+    doi: 10.5281/zenodo.16887791
+    notes: "The QuadMath manuscript's version-1 record on Zenodo."

@@ -1,18 +1,14 @@
 # Manuscript configuration for Cascadian Synergetics.
 #
-# The docxology/template renderer loads this file with yaml.safe_load for the
-# title page and the publication metadata, and rejects any manuscript token
-# that survives here, so every value is literal. paper.version and
-# publication.intended_version must equal package.json and CITATION.cff, and
-# release_status must be one the template accepts. last_published_version and
-# version_doi come together, a published paper's last published version is
-# its version, and CITATION.cff's doi is that version's DOI. `node
-# tools/facts.mjs --check` enforces all of it.
+# The cover date and publication record describe this build. The Discussion and
+# Availability sections identify the published software they describe using
+# the exact citation archived under docs/releases/v0.5.1/.
+# Keep both version fields aligned with package.json and CITATION.cff.
 
 paper:
   title: "Cascadian Synergetics"
   subtitle: "Synergetic Geometry, Shown and Checked, in Two Browser Games"
-  version: "0.5.1"
+  version: "2026.12.30"
   date: ""  # left empty: the renderer stamps the build date
   cover:
     image: "../../output/figures/fig_cover.png"
@@ -30,12 +26,8 @@ authors:
     corresponding: true
 
 publication:
-  release_status: "published"
-  intended_version: "0.5.1"
-  last_published_version: "0.5.1"
-  doi: "10.5281/zenodo.24508082"  # concept DOI, every archived release; the cover prints it
-  version_doi: "10.5281/zenodo.24511763"
-  version_record: "https://zenodo.org/records/24511763"
+  release_status: "unreleased"
+  intended_version: "2026.12.30"
   github_repository: "docxology/Cascadian_Synergetics"
   repository_url: "https://github.com/docxology/Cascadian_Synergetics"
   journal: ""
