@@ -1,6 +1,6 @@
 // Local CI: the repository's whole gate, run on a clean copy of one commit.
 //
-// Nothing runs on GitHub and nothing is billed. This script exports the
+// The local hook and the tracked workflow call this script. It exports the
 // committed tree of a revision (HEAD by default) into a temporary folder,
 // runs tests/check.mjs there, and prints a verdict bound to that commit and
 // tree. When local clones of the vendored repositories sit beside this checkout

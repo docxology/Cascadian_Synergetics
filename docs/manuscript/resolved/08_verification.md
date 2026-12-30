@@ -23,10 +23,11 @@ a label that is declared once: a section, figure, table or equation, numbered
 by pandoc-crossref, or a definition or proposition, numbered by the template's
 formalism filter.
 
-## Local checks, no hosted service {#sec:ci}
+## Local verification {#sec:ci}
 
-The repository has no hosted workflow; nothing runs on a remote service and
-nothing is billed. Its checks run on the author's machine with Node and no
+At release 0.5.1, the repository had no hosted workflow. The development
+branch now includes a workflow for use when GitHub Actions is enabled.
+With Actions disabled, the checks still run locally with Node and no npm
 packages to install. They confirm that both pages parse and keep the rules of a
 single-page game, that the standalone pages and the spliced blocks match a
 fresh build, that every copied file matches its lock, that the port reproduces

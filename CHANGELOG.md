@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## [2026.12.30] (planned)
+
+- Adopted CalVer for development. Preserved the v0.5.1 citation and the
+  measurements and archive links used in the paper.
+- Documented the local gates and conditional workflow (#31). Pinned the
+  Node setup action and added regression checks for action pins (#32).
+- Added reproducible measurement evidence to the manuscript build.
+
 - **Images for sharing.** `scripts/capture_screenshots.mjs --set social` takes three wide frames of the games (the field station's lattice at the Cathedral Ring with four marked nodes counted, the view from Lookout Rise, the storybook at the Ring), and `scripts/make_social.py` draws the jitterbug's gauge as a fourth, its numbers, address and DOI computed by `tools/facts.mjs`. `--only` re-takes one scene into a scratch folder.
 - Every Zenodo version's description now carries clickable links.
 

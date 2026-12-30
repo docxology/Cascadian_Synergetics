@@ -13,7 +13,12 @@ The [paper build](manuscript-build.md) has its own render and digest checks.
 
 ## Local CI
 
-There is no GitHub Actions workflow: nothing runs on GitHub and nothing is billed. The gate runs on your machine with Node 20 or newer and no packages to install.
+Run `npm run ci` locally with Node 22 or newer. It needs no npm packages or
+hosted runner. The [GitHub Actions workflow](../.github/workflows/ci.yml)
+also defines this gate for repositories with Actions enabled. This repository
+has Actions disabled. See [verification](verification.md) for the full local
+checks. The manuscript describes the checks as they stood at the archived
+release.
 
 ```bash
 node tools/ci.mjs

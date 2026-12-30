@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use or adapt this work, please cite it as below."
+message: "This is an unreleased development version. For the published games and paper, cite the release in docs/releases/v0.5.1/CITATION.cff."
 title: "Cascadian Synergetics"
 type: software
 authors:
@@ -9,22 +9,7 @@ authors:
 repository-code: "https://github.com/docxology/Cascadian_Synergetics"
 url: "https://docxology.github.io/Cascadian_Synergetics/"
 license: MIT
-version: 0.5.1
-date-released: 2026-11-24
-doi: 10.5281/zenodo.24511763
-identifiers:
-  - type: doi
-    value: 10.5281/zenodo.24511763
-    description: "Zenodo record of release 0.5.1: the paper and the source at tag v0.5.1"
-  - type: doi
-    value: 10.5281/zenodo.24511112
-    description: "Zenodo record of release 0.5.0, which extended the paper"
-  - type: doi
-    value: 10.5281/zenodo.24508085
-    description: "Zenodo record of release 0.4.0, the first to carry the paper"
-  - type: doi
-    value: 10.5281/zenodo.24508082
-    description: "Zenodo concept DOI: every archived release"
+version: 2026.12.30
 abstract: >-
   Two playable patrols through a fog-bound Cascadian redwood grove, built around
   the Office of Synergetics Services gallery: a first-person Three.js field
@@ -45,6 +30,16 @@ keywords:
   - coast redwoods
   - game
 references:
+  - type: software
+    title: "Cascadian Synergetics"
+    authors:
+      - family-names: Friedman
+        given-names: Daniel Ari
+        orcid: "https://orcid.org/0000-0001-6232-9096"
+    version: 0.5.1
+    date-released: 2026-11-24
+    doi: 10.5281/zenodo.24511763
+    url: "https://github.com/docxology/Cascadian_Synergetics/releases/tag/v0.5.1"
   - type: software
     title: "QuadCraft"
     authors:

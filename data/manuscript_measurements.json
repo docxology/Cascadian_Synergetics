@@ -1,0 +1,70 @@
+{
+  "typed_native_tokens": {
+    "ACE_ORDER": 5,
+    "A_MODULE_COUNT": 24,
+    "A_MODULE_HAND": 12,
+    "CUBE_CORNERS": 4,
+    "CUBE_VOLUME": 3,
+    "FIXTURE_CASES": 245,
+    "FIXTURE_DETS": 60,
+    "FIXTURE_INTEGER": 120,
+    "FIXTURE_IVM": 120,
+    "FIXTURE_MAX_ORDER": 6,
+    "FIXTURE_NAMED": 5,
+    "FREQ_TWO_VOLUME": 8,
+    "HULL_PEAK": 20.44,
+    "HULL_PEAK_AT": 0.86,
+    "ICOSA2": 18.51,
+    "ICOSA3": 18.512,
+    "INT_FRACTIONAL": 73,
+    "INV_PHI": 0.618,
+    "IVM_FRACTIONAL": 0,
+    "IVM_MOVES": 12,
+    "IVM_MOVE_LENGTH": 2,
+    "LATTICE_DET": 4,
+    "LATTICE_EDGE": 2.4,
+    "LATTICE_NODES": 603,
+    "LATTICE_RADIUS": 11,
+    "LATTICE_STRUTS": 3048,
+    "OCTA_VOLUME": 4,
+    "QUADCRAFT_CHECKS": 8,
+    "SB_EDGE": 2.42,
+    "SB_LOOP": 480,
+    "SB_PERIODS": 140,
+    "SWEEP_POINTS": 1001,
+    "TALLY_SAMPLES": 400,
+    "TET_VOLUME": 1,
+    "UNIT_IVM_VOLUME": 1,
+    "VE_VOLUME": 20
+  },
+  "basis": [
+    [
+      1,
+      -1,
+      0
+    ],
+    [
+      1,
+      0,
+      -1
+    ],
+    [
+      2,
+      1,
+      1
+    ]
+  ],
+  "determinant": 4,
+  "simplex_denominator_factor": 6,
+  "cited_year_satake1996": 1700,
+  "published_screenshot_sizes": {
+    "field-station-lookout.jpg": {
+      "width": 2160,
+      "height": 1350
+    },
+    "storybook-lattice.jpg": {
+      "width": 2160,
+      "height": 1350
+    }
+  }
+}

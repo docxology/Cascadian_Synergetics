@@ -4,7 +4,7 @@ The [manuscript source](manuscript/README.md) contains the ordered sections,
 literal render configuration, preamble, and bibliography. The configured
 publication format is PDF. The browser pages are built separately.
 
-Use Git, Node 20 or later, Python, uv, Pandoc with a matching pandoc-crossref
+Use Git, Node 22 or later, Python, uv, Pandoc with a matching pandoc-crossref
 release, LuaLaTeX with a PDF-tagging stack and BibTeX, and Poppler's `pdfinfo`, `pdftotext`, and
 `pdfimages`. For the pinned runner below, the verified Pandoc pair is
 Pandoc 3.14 and pandoc-crossref 0.3.26b. The tagged PDF
@@ -41,7 +41,13 @@ uv run --no-sync python scripts/pipeline/stage_04_validate.py --project working/
 The native build computes values with `tools/facts.mjs`, regenerates the
 geometry plots, and copies the existing script-captured frames from
 `docs/images/`. After hydration, the build registers figure paths and
-source-anchored formal references before Template Stage 03. Add or update
+source-anchored formal references before Template Stage 03. It also compares
+the current token values, lattice basis, cited year and measured frame sizes
+to [the measurement record](../data/manuscript_measurements.json). If an
+intentional input change invalidates that record, inspect the freshly hydrated
+inputs first. Run the Template interpreter on
+`scripts/stage_validation_evidence.py --write-measurements` from the project
+root, review the changes and rerun the full build and validation. Add or update
 figure descriptions by label in [`figure_alt.json`](manuscript/figure_alt.json).
 The build checks the PDF and stamps it with the source digest and renderer
 commit. Stage 04 validates the publication artifact. The PDF and stamp are

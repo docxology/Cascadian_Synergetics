@@ -31,9 +31,10 @@ These hold for every file in `docs/manuscript/` that the template renders.
 - **A release is published once it has a DOI.** After minting a Zenodo record,
   set `last_published_version`, `doi` (the concept DOI, printed on the cover),
   `version_doi` and `version_record`, and put the version DOI in `CITATION.cff`.
-  When the version is bumped for the next release, set `release_status` to
-  `unreleased` and drop `doi` from `CITATION.cff` until that release has its
-  own record.
+  For the next development build, set `release_status` to `unreleased` and
+  remove active DOI, release date and record fields. Preserve each published
+  citation under `docs/releases/` and keep the paper's release tokens tied
+  to the software under study. See the [version guide](../guides/versioning-and-releases.md).
 - **Formal statements are numbered blocks.** Write a definition or proposition
   as a fenced block, `::: {.definition #def:name title="…"}` … `:::`, which the
   template's formalism filter numbers; refer to it as `[@def:name]`. Label it
