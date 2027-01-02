@@ -19,14 +19,29 @@ import { mkdtempSync, rmSync, mkdirSync, writeFileSync, readFileSync, existsSync
 import { tmpdir, platform, arch } from 'node:os';
 import { join, resolve, relative, isAbsolute, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
 
-const args = process.argv.slice(2);
-const opt = name => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
+let values;
+try {
+  ({ values } = parseArgs({
+    options: {
+      rev: { type: 'string', default: 'HEAD' },
+      'receipt-dir': { type: 'string' },
+    },
+  }));
+  for (const [name, value] of Object.entries(values)) {
+    if (value.trim() === '') throw new Error(`Option '--${name}' requires a nonempty value.`);
+  }
+} catch (error) {
+  console.error(error.message);
+  console.error('Usage: node tools/ci.mjs [--rev SHA] [--receipt-dir DIR]');
+  process.exit(2);
+}
 const git = (...a) => execFileSync('git', a, { encoding: 'utf8' }).trim();
 
 // The repository this script belongs to, wherever it is run from.
 const root = git('-C', dirname(fileURLToPath(import.meta.url)), 'rev-parse', '--show-toplevel');
-const commit = git('-C', root, 'rev-parse', '--verify', `${opt('--rev') || 'HEAD'}^{commit}`);
+const commit = git('-C', root, 'rev-parse', '--verify', '--end-of-options', `${values.rev}^{commit}`);
 const tree = git('-C', root, 'rev-parse', `${commit}^{tree}`);
 const dirty = git('-C', root, 'status', '--porcelain').length > 0;
 const started = new Date().toISOString();
@@ -79,7 +94,7 @@ console.log(`\nupstream vendor check: ${upstream.status}${upstream.status === 's
 if (upstream.status === 'failed') console.log(upstream.detail);
 console.log(`\nlocal CI: ${verdict.toUpperCase()} for ${commit.slice(0, 12)} (tree ${tree.slice(0, 12)}), ${receipt.checks_passed}/${receipt.checks_total} checks${dirty ? '; uncommitted changes were not part of this run' : ''}`);
 
-const dir = opt('--receipt-dir');
+const dir = values['receipt-dir'];
 if (dir) {
   const abs = resolve(dir), rel = relative(root, abs);
   if (!rel.startsWith('..') && !isAbsolute(rel)) {
